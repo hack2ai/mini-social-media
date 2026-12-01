@@ -1633,3 +1633,21 @@ input[type="file"]::file-selector-button:hover {
     }
 
 }
+
+/* ======================================================
+   AUTH SWITCH (Login / Register toggle link)
+   ====================================================== */
+
+.auth-switch {
+    margin-top: 16px;
+    text-align: center;
+}
+
+.auth-switch a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}

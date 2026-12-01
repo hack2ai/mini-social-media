@@ -63,10 +63,6 @@
                 </span>
 
 
-                <!-- ==================================================
-                     NOTIFICATION BUTTON
-                     ================================================== -->
-
                 <button
                     id="notificationBtn"
                     type="button"
@@ -76,11 +72,7 @@
                     aria-controls="notificationPanel"
                 >
 
-                    <span
-                        aria-hidden="true"
-                    >
-                        🔔
-                    </span>
+                    <span aria-hidden="true">🔔</span>
 
                     <span
                         id="notificationBadge"
@@ -93,10 +85,6 @@
                 </button>
 
 
-                <!-- ==================================================
-                     NOTIFICATION PANEL
-                     ================================================== -->
-
                 <div
                     id="notificationPanel"
                     class="notification-panel hidden"
@@ -104,14 +92,9 @@
                     aria-label="Notifications"
                 >
 
-                    <div
-                        class="notification-header"
-                    >
+                    <div class="notification-header">
 
-                        <strong>
-                            Notifications
-                        </strong>
-
+                        <strong>Notifications</strong>
 
                         <button
                             id="markAllNotificationsReadBtn"
@@ -130,18 +113,12 @@
                         aria-live="polite"
                     >
 
-                        <div class="loading">
-                            Loading notifications...
-                        </div>
+                        <div class="loading">Loading notifications...</div>
 
                     </div>
 
                 </div>
 
-
-                <!-- ==================================================
-                     MY PROFILE
-                     ================================================== -->
 
                 <button
                     id="myProfileBtn"
@@ -151,10 +128,6 @@
                     Profile
                 </button>
 
-
-                <!-- ==================================================
-                     LOGOUT
-                     ================================================== -->
 
                 <button
                     id="logoutBtn"
@@ -190,33 +163,20 @@
 
             <div class="auth-card">
 
-
-                <h1>
-                    Welcome Back
-                </h1>
-
+                <h1>Welcome Back</h1>
 
                 <p class="muted">
                     Login to your Mini Social Media account.
                 </p>
-
 
                 <form
                     id="loginForm"
                     novalidate
                 >
 
-
-                    <!-- Email -->
-
                     <div class="form-group">
 
-                        <label
-                            for="loginEmail"
-                        >
-                            Email
-                        </label>
-
+                        <label for="loginEmail">Email</label>
 
                         <input
                             type="email"
@@ -229,17 +189,9 @@
 
                     </div>
 
-
-                    <!-- Password -->
-
                     <div class="form-group">
 
-                        <label
-                            for="loginPassword"
-                        >
-                            Password
-                        </label>
-
+                        <label for="loginPassword">Password</label>
 
                         <input
                             type="password"
@@ -252,9 +204,6 @@
 
                     </div>
 
-
-                    <!-- Login -->
-
                     <button
                         type="submit"
                         class="btn btn-primary full-width"
@@ -264,13 +213,110 @@
 
                 </form>
 
-
                 <div
                     id="loginMessage"
                     class="message"
                     role="status"
                     aria-live="polite"
                 ></div>
+
+                <p class="muted auth-switch">
+                    Don't have an account?
+                    <a href="#" id="showRegisterLink">Create one</a>
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             REGISTER
+             ================================================== -->
+
+        <section
+            id="registerSection"
+            class="auth-section hidden"
+        >
+
+            <div class="auth-card">
+
+                <h1>Create Account</h1>
+
+                <p class="muted">
+                    Sign up for Mini Social Media.
+                </p>
+
+                <form
+                    id="registerForm"
+                    novalidate
+                >
+
+                    <div class="form-group">
+
+                        <label for="registerName">Name</label>
+
+                        <input
+                            type="text"
+                            id="registerName"
+                            name="name"
+                            autocomplete="name"
+                            placeholder="Pankaj"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="registerEmail">Email</label>
+
+                        <input
+                            type="email"
+                            id="registerEmail"
+                            name="email"
+                            autocomplete="email"
+                            placeholder="pankaj@example.com"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="registerPassword">Password</label>
+
+                        <input
+                            type="password"
+                            id="registerPassword"
+                            name="password"
+                            autocomplete="new-password"
+                            placeholder="At least 6 characters"
+                            required
+                        >
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary full-width"
+                    >
+                        Create Account
+                    </button>
+
+                </form>
+
+                <div
+                    id="registerMessage"
+                    class="message"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+                <p class="muted auth-switch">
+                    Already have an account?
+                    <a href="#" id="showLoginLink">Log in</a>
+                </p>
 
             </div>
 
@@ -288,18 +334,11 @@
         >
 
 
-            <!-- ==================================================
-                 PAGE HEADER
-                 ================================================== -->
-
             <div class="page-header">
 
                 <div>
 
-                    <h1>
-                        Home Feed
-                    </h1>
-
+                    <h1>Home Feed</h1>
 
                     <p class="muted">
                         See the latest posts from your network.
@@ -311,24 +350,11 @@
 
 
 
-            <!-- ==================================================
-                 CREATE POST
-                 ================================================== -->
-
             <div class="create-post-card">
 
+                <h2>Create Post</h2>
 
-                <h2>
-                    Create Post
-                </h2>
-
-
-                <form
-                    id="createPostForm"
-                >
-
-
-                    <!-- Caption -->
+                <form id="createPostForm">
 
                     <textarea
                         id="postCaption"
@@ -338,17 +364,9 @@
                         placeholder="What's on your mind?"
                     ></textarea>
 
-
-                    <!-- Image -->
-
                     <div class="file-input">
 
-                        <label
-                            for="postImage"
-                        >
-                            Add image
-                        </label>
-
+                        <label for="postImage">Add image</label>
 
                         <input
                             type="file"
@@ -359,9 +377,6 @@
 
                     </div>
 
-
-                    <!-- Publish -->
-
                     <button
                         type="submit"
                         class="btn btn-primary"
@@ -370,7 +385,6 @@
                     </button>
 
                 </form>
-
 
                 <div
                     id="createPostMessage"
@@ -383,14 +397,7 @@
 
 
 
-            <!-- ==================================================
-                 FEED
-                 ================================================== -->
-
-            <section
-                aria-labelledby="feedTitle"
-            >
-
+            <section aria-labelledby="feedTitle">
 
                 <h2
                     id="feedTitle"
@@ -399,25 +406,18 @@
                     Posts
                 </h2>
 
-
                 <div
                     id="feedContainer"
                     aria-live="polite"
                 >
 
-                    <div class="loading">
-                        Loading feed...
-                    </div>
+                    <div class="loading">Loading feed...</div>
 
                 </div>
 
             </section>
 
 
-
-            <!-- ==================================================
-                 USER PROFILE
-                 ================================================== -->
 
             <section
                 id="profileSection"
@@ -427,18 +427,9 @@
 
                 <div class="profile-card">
 
-
                     <div class="profile-header">
 
-
-                        <!-- ==================================================
-                             PROFILE AVATAR
-                             ================================================== -->
-
                         <div class="profile-avatar">
-
-
-                            <!-- Initial fallback -->
 
                             <div
                                 id="profileAvatarInitial"
@@ -447,9 +438,6 @@
                             >
                                 U
                             </div>
-
-
-                            <!-- Actual profile image -->
 
                             <img
                                 id="profilePicture"
@@ -460,33 +448,14 @@
 
                         </div>
 
-
-
-                        <!-- ==================================================
-                             PROFILE INFORMATION
-                             ================================================== -->
-
                         <div class="profile-info">
 
-
-                            <!-- Name -->
-
-                            <h2
-                                id="profileName"
-                            >
-                                User
-                            </h2>
-
-
-                            <!-- Email -->
+                            <h2 id="profileName">User</h2>
 
                             <p
                                 id="profileEmail"
                                 class="muted"
                             ></p>
-
-
-                            <!-- Bio -->
 
                             <p
                                 id="profileBio"
@@ -495,33 +464,14 @@
                                 No bio available.
                             </p>
 
-
-
-                            <!-- ==================================================
-                                 PROFILE STATS
-                                 ================================================== -->
-
-                            <div
-                                class="profile-stats"
-                            >
-
-
-                                <!-- Posts -->
+                            <div class="profile-stats">
 
                                 <span>
 
-                                    <strong
-                                        id="profilePostsCount"
-                                    >
-                                        0
-                                    </strong>
-
+                                    <strong id="profilePostsCount">0</strong>
                                     Posts
 
                                 </span>
-
-
-                                <!-- Followers -->
 
                                 <button
                                     type="button"
@@ -530,18 +480,10 @@
                                     aria-controls="followListPanel"
                                 >
 
-                                    <strong
-                                        id="profileFollowersCount"
-                                    >
-                                        0
-                                    </strong>
-
+                                    <strong id="profileFollowersCount">0</strong>
                                     Followers
 
                                 </button>
-
-
-                                <!-- Following -->
 
                                 <button
                                     type="button"
@@ -550,23 +492,12 @@
                                     aria-controls="followListPanel"
                                 >
 
-                                    <strong
-                                        id="profileFollowingCount"
-                                    >
-                                        0
-                                    </strong>
-
+                                    <strong id="profileFollowingCount">0</strong>
                                     Following
 
                                 </button>
 
                             </div>
-
-
-
-                            <!-- ==================================================
-                                 EDIT PROFILE BUTTON
-                                 ================================================== -->
 
                             <button
                                 id="editProfileBtn"
@@ -575,12 +506,6 @@
                             >
                                 Edit Profile
                             </button>
-
-
-
-                            <!-- ==================================================
-                                 FOLLOW BUTTON
-                                 ================================================== -->
 
                             <button
                                 id="followButton"
@@ -594,21 +519,11 @@
 
                     </div>
 
-
-
-                    <!-- ==================================================
-                         FOLLOWERS / FOLLOWING LIST
-                         ================================================== -->
-
                     <div
                         id="followListPanel"
                         class="follow-list-panel hidden"
                         aria-live="polite"
                     ></div>
-
-
-
-                    <!-- Profile message -->
 
                     <div
                         id="profileMessage"
@@ -623,10 +538,6 @@
 
 
 
-            <!-- ==================================================
-                 EDIT PROFILE
-                 ================================================== -->
-
             <section
                 id="editProfileSection"
                 class="profile-section hidden"
@@ -635,29 +546,13 @@
 
                 <div class="profile-card">
 
+                    <h2 id="editProfileTitle">Edit Profile</h2>
 
-                    <h2
-                        id="editProfileTitle"
-                    >
-                        Edit Profile
-                    </h2>
-
-
-                    <form
-                        id="editProfileForm"
-                    >
-
-
-                        <!-- Name -->
+                    <form id="editProfileForm">
 
                         <div class="form-group">
 
-                            <label
-                                for="editProfileName"
-                            >
-                                Name
-                            </label>
-
+                            <label for="editProfileName">Name</label>
 
                             <input
                                 type="text"
@@ -670,18 +565,9 @@
 
                         </div>
 
-
-
-                        <!-- Bio -->
-
                         <div class="form-group">
 
-                            <label
-                                for="editProfileBio"
-                            >
-                                Bio
-                            </label>
-
+                            <label for="editProfileBio">Bio</label>
 
                             <textarea
                                 id="editProfileBio"
@@ -693,20 +579,9 @@
 
                         </div>
 
-
-
-                        <!-- ==================================================
-                             PROFILE IMAGE UPLOAD
-                             ================================================== -->
-
                         <div class="form-group">
 
-                            <label
-                                for="editProfileImage"
-                            >
-                                Profile Picture
-                            </label>
-
+                            <label for="editProfileImage">Profile Picture</label>
 
                             <input
                                 type="file"
@@ -714,9 +589,6 @@
                                 name="image"
                                 accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                             >
-
-
-                            <!-- Preview -->
 
                             <div
                                 id="editProfileImagePreview"
@@ -733,26 +605,12 @@
 
                         </div>
 
-
-
-                        <!-- ==================================================
-                             PROFILE IMAGE URL
-                             ================================================== -->
-
                         <div class="form-group">
 
-                            <label
-                                for="editProfilePicture"
-                            >
-
+                            <label for="editProfilePicture">
                                 Profile Picture URL
-
-                                <span class="muted">
-                                    (optional)
-                                </span>
-
+                                <span class="muted">(optional)</span>
                             </label>
-
 
                             <input
                                 type="url"
@@ -764,15 +622,7 @@
 
                         </div>
 
-
-
-                        <!-- ==================================================
-                             EDIT PROFILE ACTIONS
-                             ================================================== -->
-
-                        <div
-                            class="nav-actions"
-                        >
+                        <div class="nav-actions">
 
                             <button
                                 type="submit"
@@ -780,7 +630,6 @@
                             >
                                 Save Changes
                             </button>
-
 
                             <button
                                 type="button"
@@ -793,7 +642,6 @@
                         </div>
 
                     </form>
-
 
                     <div
                         id="editProfileMessage"
@@ -808,10 +656,6 @@
 
 
 
-            <!-- ==================================================
-                 DISCOVER USERS
-                 ================================================== -->
-
             <section
                 id="discoverUsersSection"
                 class="profile-section"
@@ -820,19 +664,11 @@
 
                 <div class="profile-card">
 
-
-                    <!-- Header -->
-
                     <div class="page-header">
 
                         <div>
 
-                            <h2
-                                id="discoverUsersTitle"
-                            >
-                                Discover Users
-                            </h2>
-
+                            <h2 id="discoverUsersTitle">Discover Users</h2>
 
                             <p class="muted">
                                 Find people and follow them.
@@ -842,20 +678,9 @@
 
                     </div>
 
-
-
-                    <!-- ==================================================
-                         SEARCH USERS
-                         ================================================== -->
-
                     <div class="form-group">
 
-                        <label
-                            for="userSearchInput"
-                        >
-                            Search Users
-                        </label>
-
+                        <label for="userSearchInput">Search Users</label>
 
                         <input
                             type="search"
@@ -867,20 +692,12 @@
 
                     </div>
 
-
-
-                    <!-- ==================================================
-                         USERS CONTAINER
-                         ================================================== -->
-
                     <div
                         id="usersContainer"
                         aria-live="polite"
                     >
 
-                        <div class="loading">
-                            Loading users...
-                        </div>
+                        <div class="loading">Loading users...</div>
 
                     </div>
 

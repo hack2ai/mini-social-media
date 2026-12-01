@@ -60,6 +60,21 @@ const loginForm =
 const loginMessage =
     document.getElementById("loginMessage");
 
+const registerSection =
+    document.getElementById("registerSection");
+
+const registerForm =
+    document.getElementById("registerForm");
+
+const registerMessage =
+    document.getElementById("registerMessage");
+
+const showRegisterLink =
+    document.getElementById("showRegisterLink");
+
+const showLoginLink =
+    document.getElementById("showLoginLink");
+
 const feedContainer =
     document.getElementById("feedContainer");
 
@@ -374,6 +389,167 @@ if (loginForm) {
 
                 if (loginMessage) {
                     loginMessage.textContent =
+                        error.message;
+                }
+            }
+        }
+    );
+}
+
+// ======================================================
+// LOGIN / REGISTER TOGGLE
+// ======================================================
+
+if (showRegisterLink) {
+    showRegisterLink.addEventListener(
+        "click",
+        (event) => {
+            event.preventDefault();
+
+            if (authSection) {
+                authSection.classList.add(
+                    "hidden"
+                );
+            }
+
+            if (registerSection) {
+                registerSection.classList.remove(
+                    "hidden"
+                );
+            }
+        }
+    );
+}
+
+if (showLoginLink) {
+    showLoginLink.addEventListener(
+        "click",
+        (event) => {
+            event.preventDefault();
+
+            if (registerSection) {
+                registerSection.classList.add(
+                    "hidden"
+                );
+            }
+
+            if (authSection) {
+                authSection.classList.remove(
+                    "hidden"
+                );
+            }
+        }
+    );
+}
+
+// ======================================================
+// REGISTER
+// ======================================================
+
+if (registerForm) {
+    registerForm.addEventListener(
+        "submit",
+        async (event) => {
+            event.preventDefault();
+
+            if (registerMessage) {
+                registerMessage.textContent =
+                    "Creating account...";
+            }
+
+            const nameInput =
+                document.getElementById(
+                    "registerName"
+                );
+
+            const emailInput =
+                document.getElementById(
+                    "registerEmail"
+                );
+
+            const passwordInput =
+                document.getElementById(
+                    "registerPassword"
+                );
+
+            const name =
+                nameInput?.value.trim() ||
+                "";
+
+            const email =
+                emailInput?.value.trim() ||
+                "";
+
+            const password =
+                passwordInput?.value ||
+                "";
+
+            if (!name || !email || !password) {
+                if (registerMessage) {
+                    registerMessage.textContent =
+                        "Name, email and password are required.";
+                }
+
+                return;
+            }
+
+            try {
+                const data =
+                    await apiRequest(
+                        "/auth/register",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+                            },
+
+                            body: JSON.stringify({
+                                name,
+                                email,
+                                password,
+                            }),
+                        }
+                    );
+
+                if (!data.token) {
+                    throw new Error(
+                        "Registration succeeded but no token was returned."
+                    );
+                }
+
+                setToken(
+                    data.token
+                );
+
+                loggedInUser =
+                    data.user || null;
+
+                if (registerMessage) {
+                    registerMessage.textContent =
+                        "Account created.";
+                }
+
+                registerForm.reset();
+
+                showAuthenticatedUI(
+                    loggedInUser
+                );
+
+                await loadUsers();
+                await loadFeed();
+                await loadUnreadNotificationCount();
+                startNotificationRefresh();
+
+            } catch (error) {
+                console.error(
+                    "REGISTER ERROR:",
+                    error
+                );
+
+                if (registerMessage) {
+                    registerMessage.textContent =
                         error.message;
                 }
             }
