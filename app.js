@@ -302,6 +302,7 @@ app.use(
 
 app.use(
     "/api/users",
+    mutationRateLimiter,
     userRoutes
 );
 
