@@ -162,6 +162,21 @@ const editProfilePicture =
         "editProfilePicture"
     );
 
+const editProfileImage =
+    document.getElementById(
+        "editProfileImage"
+    );
+
+const editProfileImagePreview =
+    document.getElementById(
+        "editProfileImagePreview"
+    );
+
+const editProfileImagePreviewImg =
+    document.getElementById(
+        "editProfileImagePreviewImg"
+    );
+
 const cancelEditProfileBtn =
     document.getElementById(
         "cancelEditProfileBtn"
@@ -1649,13 +1664,35 @@ document.addEventListener(
 );
 
 // ======================================================
-// LOAD FEED
+// FEED PAGINATION STATE
+// ======================================================
+
+const FEED_PAGE_SIZE = 10;
+
+let feedPage = 1;
+
+let feedTotalPages = 0;
+
+let feedHasMore = false;
+
+let feedLoading = false;
+
+let feedSentinelObserver = null;
+
+// ======================================================
+// LOAD FEED (reset to page 1)
 // ======================================================
 
 async function loadFeed() {
     if (!feedContainer) {
         return;
     }
+
+    feedPage = 1;
+
+    feedTotalPages = 0;
+
+    feedHasMore = false;
 
     feedContainer.innerHTML = `
         <div class="loading">
@@ -1666,7 +1703,7 @@ async function loadFeed() {
     try {
         const data =
             await apiRequest(
-                "/feed"
+                `/feed?page=1&limit=${FEED_PAGE_SIZE}`
             );
 
         const posts =
@@ -1674,7 +1711,18 @@ async function loadFeed() {
                 ? data.posts
                 : [];
 
+        feedPage =
+            Number(data.page || 1);
+
+        feedTotalPages =
+            Number(data.totalPages || 0);
+
+        feedHasMore =
+            feedPage < feedTotalPages;
+
         renderFeed(posts);
+
+        setupFeedSentinel();
 
     } catch (error) {
         console.error(
@@ -1690,6 +1738,131 @@ async function loadFeed() {
             </div>
         `;
     }
+}
+
+// ======================================================
+// LOAD MORE FEED (append next page)
+// ======================================================
+
+async function loadMoreFeed() {
+    if (
+        feedLoading ||
+        !feedHasMore ||
+        !feedContainer
+    ) {
+        return;
+    }
+
+    feedLoading = true;
+
+    const nextPage =
+        feedPage + 1;
+
+    const sentinel =
+        document.getElementById(
+            "feedSentinel"
+        );
+
+    if (sentinel) {
+        sentinel.textContent =
+            "Loading more...";
+    }
+
+    try {
+        const data =
+            await apiRequest(
+                `/feed?page=${nextPage}&limit=${FEED_PAGE_SIZE}`
+            );
+
+        const posts =
+            Array.isArray(data.posts)
+                ? data.posts
+                : [];
+
+        feedPage =
+            Number(data.page || nextPage);
+
+        feedTotalPages =
+            Number(
+                data.totalPages ||
+                feedTotalPages
+            );
+
+        feedHasMore =
+            feedPage < feedTotalPages;
+
+        if (posts.length) {
+            sentinel?.insertAdjacentHTML(
+                "beforebegin",
+                posts
+                    .map(renderPost)
+                    .join("")
+            );
+        }
+
+        if (!feedHasMore) {
+            sentinel?.remove();
+
+            feedSentinelObserver?.disconnect();
+        } else if (sentinel) {
+            sentinel.textContent = "";
+        }
+
+    } catch (error) {
+        console.error(
+            "LOAD MORE FEED ERROR:",
+            error
+        );
+
+        if (sentinel) {
+            sentinel.textContent =
+                "Couldn't load more posts.";
+        }
+    } finally {
+        feedLoading = false;
+    }
+}
+
+// ======================================================
+// FEED SENTINEL (triggers infinite scroll)
+// ======================================================
+
+function setupFeedSentinel() {
+    feedSentinelObserver?.disconnect();
+
+    if (!feedContainer || !feedHasMore) {
+        return;
+    }
+
+    feedContainer.insertAdjacentHTML(
+        "beforeend",
+        `<div id="feedSentinel" class="feed-sentinel"></div>`
+    );
+
+    const sentinel =
+        document.getElementById(
+            "feedSentinel"
+        );
+
+    if (!sentinel || !("IntersectionObserver" in window)) {
+        return;
+    }
+
+    feedSentinelObserver =
+        new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    loadMoreFeed();
+                }
+            },
+            {
+                rootMargin: "400px",
+            }
+        );
+
+    feedSentinelObserver.observe(
+        sentinel
+    );
 }
 
 // ======================================================
@@ -1853,27 +2026,66 @@ function renderPost(post) {
             `
             : "";
 
+    const authorPicture =
+        typeof post?.author?.profilePicture === "string"
+            ? post.author.profilePicture.trim()
+            : "";
+
+    const authorInitial =
+        authorName
+            .trim()
+            .charAt(0)
+            .toUpperCase() || "?";
+
+    const avatarInnerHtml =
+        authorPicture
+            ? `
+                <img
+                    src="${escapeAttribute(authorPicture)}"
+                    alt=""
+                    loading="lazy"
+                    onerror="this.replaceWith(Object.assign(document.createElement('span'), { className: 'post-avatar-initial', textContent: '${escapeAttribute(authorInitial)}' }));"
+                >
+            `
+            : `
+                <span class="post-avatar-initial">
+                    ${escapeHtml(authorInitial)}
+                </span>
+            `;
+
     const authorHtml =
         authorId
             ? `
                 <button
                     type="button"
-                    class="post-author post-author-button"
+                    class="post-author-row post-author-button"
                     data-action="profile"
                     data-user-id="${escapeAttribute(
                         authorId
                     )}"
                 >
-                    ${escapeHtml(
-                        authorName
-                    )}
+                    <span class="post-avatar" aria-hidden="true">
+                        ${avatarInnerHtml}
+                    </span>
+
+                    <span class="post-author">
+                        ${escapeHtml(
+                            authorName
+                        )}
+                    </span>
                 </button>
             `
             : `
-                <div class="post-author">
-                    ${escapeHtml(
-                        authorName
-                    )}
+                <div class="post-author-row">
+                    <span class="post-avatar" aria-hidden="true">
+                        ${avatarInnerHtml}
+                    </span>
+
+                    <span class="post-author">
+                        ${escapeHtml(
+                            authorName
+                        )}
+                    </span>
                 </div>
             `;
 
@@ -3114,6 +3326,16 @@ if (editProfileBtn) {
                         : "";
             }
 
+            if (editProfileImage) {
+                editProfileImage.value = "";
+            }
+
+            if (editProfileImagePreview) {
+                editProfileImagePreview.classList.add(
+                    "hidden"
+                );
+            }
+
             if (editProfileMessage) {
                 editProfileMessage.textContent =
                     "";
@@ -3128,6 +3350,78 @@ if (editProfileBtn) {
 }
 
 // ======================================================
+// EDIT PROFILE - LIVE IMAGE PREVIEW
+// ======================================================
+
+if (editProfileImage) {
+    editProfileImage.addEventListener(
+        "change",
+        () => {
+            const file =
+                editProfileImage.files?.[0] ||
+                null;
+
+            if (!file) {
+                if (editProfileImagePreview) {
+                    editProfileImagePreview.classList.add(
+                        "hidden"
+                    );
+                }
+
+                return;
+            }
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp",
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                editProfileImage.value = "";
+
+                if (editProfileMessage) {
+                    editProfileMessage.textContent =
+                        "Only JPG, PNG and WEBP images are allowed.";
+                }
+
+                return;
+            }
+
+            const maxSize = 5 * 1024 * 1024;
+
+            if (file.size > maxSize) {
+                editProfileImage.value = "";
+
+                if (editProfileMessage) {
+                    editProfileMessage.textContent =
+                        "Image must be 5MB or smaller.";
+                }
+
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                if (editProfileImagePreviewImg) {
+                    editProfileImagePreviewImg.src =
+                        reader.result;
+                }
+
+                if (editProfileImagePreview) {
+                    editProfileImagePreview.classList.remove(
+                        "hidden"
+                    );
+                }
+            };
+
+            reader.readAsDataURL(file);
+        }
+    );
+}
+
+// ======================================================
 // EDIT PROFILE - CANCEL
 // ======================================================
 
@@ -3137,6 +3431,16 @@ if (cancelEditProfileBtn) {
         () => {
             if (editProfileSection) {
                 editProfileSection.classList.add(
+                    "hidden"
+                );
+            }
+
+            if (editProfileImage) {
+                editProfileImage.value = "";
+            }
+
+            if (editProfileImagePreview) {
+                editProfileImagePreview.classList.add(
                     "hidden"
                 );
             }
@@ -3185,23 +3489,56 @@ if (editProfileForm) {
                 return;
             }
 
+            const imageFile =
+                editProfileImage?.files?.[0] ||
+                null;
+
+            let requestOptions;
+
+            if (imageFile) {
+                const formData =
+                    new FormData();
+
+                formData.append(
+                    "name",
+                    name
+                );
+
+                formData.append(
+                    "bio",
+                    bio
+                );
+
+                formData.append(
+                    "image",
+                    imageFile
+                );
+
+                requestOptions = {
+                    method: "PUT",
+                    body: formData,
+                };
+            } else {
+                requestOptions = {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type":
+                            "application/json",
+                    },
+                    body: JSON.stringify({
+                        name,
+                        bio,
+                        profilePicture:
+                            profilePictureUrl,
+                    }),
+                };
+            }
+
             try {
                 const data =
                     await apiRequest(
                         "/users/profile",
-                        {
-                            method: "PUT",
-                            headers: {
-                                "Content-Type":
-                                    "application/json",
-                            },
-                            body: JSON.stringify({
-                                name,
-                                bio,
-                                profilePicture:
-                                    profilePictureUrl,
-                            }),
-                        }
+                        requestOptions
                     );
 
                 const updatedUser =
@@ -3231,6 +3568,16 @@ if (editProfileForm) {
                 if (editProfileMessage) {
                     editProfileMessage.textContent =
                         "Profile updated successfully.";
+                }
+
+                if (editProfileImage) {
+                    editProfileImage.value = "";
+                }
+
+                if (editProfileImagePreview) {
+                    editProfileImagePreview.classList.add(
+                        "hidden"
+                    );
                 }
 
                 if (editProfileSection) {
@@ -4334,7 +4681,7 @@ document.addEventListener(
 // EDIT COMMENT
 // ======================================================
 
-async function editComment(
+function editComment(
     commentId
 ) {
     if (!commentId) {
@@ -4352,36 +4699,160 @@ async function editComment(
         return;
     }
 
+    // Already editing this comment: ignore.
+    if (
+        commentItem.querySelector(
+            ".comment-edit-form"
+        )
+    ) {
+        return;
+    }
+
     const textElement =
         commentItem.querySelector(
             ".comment-text"
+        );
+
+    const actionsElement =
+        commentItem.querySelector(
+            ".comment-actions"
         );
 
     const currentText =
         textElement?.textContent.trim() ||
         "";
 
-    const newText =
-        window.prompt(
-            "Edit comment:",
+    const editForm =
+        document.createElement(
+            "form"
+        );
+
+    editForm.className =
+        "comment-edit-form";
+
+    editForm.innerHTML = `
+        <textarea
+            class="comment-edit-input"
+            maxlength="500"
+            required
+        >${escapeHtml(
             currentText
-        );
+        )}</textarea>
 
-    if (newText === null) {
-        return;
+        <div class="comment-edit-actions">
+            <button
+                type="submit"
+                class="btn btn-primary"
+            >
+                Save
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                data-action="cancel-edit-comment"
+            >
+                Cancel
+            </button>
+        </div>
+    `;
+
+    if (textElement) {
+        textElement.classList.add(
+            "hidden"
+        );
     }
 
-    const text =
-        newText.trim();
-
-    if (!text) {
-        alert(
-            "Comment cannot be empty."
+    if (actionsElement) {
+        actionsElement.classList.add(
+            "hidden"
         );
-
-        return;
     }
 
+    commentItem.appendChild(
+        editForm
+    );
+
+    const textarea =
+        editForm.querySelector(
+            "textarea"
+        );
+
+    textarea?.focus();
+
+    if (textarea) {
+        textarea.selectionStart =
+            textarea.value.length;
+    }
+
+    const exitEditMode = () => {
+        editForm.remove();
+
+        textElement?.classList.remove(
+            "hidden"
+        );
+
+        actionsElement?.classList.remove(
+            "hidden"
+        );
+    };
+
+    editForm
+        .querySelector(
+            '[data-action="cancel-edit-comment"]'
+        )
+        ?.addEventListener(
+            "click",
+            exitEditMode
+        );
+
+    editForm.addEventListener(
+        "submit",
+        async (event) => {
+            event.preventDefault();
+
+            const newText =
+                textarea?.value.trim() ||
+                "";
+
+            if (!newText) {
+                return;
+            }
+
+            if (
+                newText === currentText
+            ) {
+                exitEditMode();
+
+                return;
+            }
+
+            const saveButton =
+                editForm.querySelector(
+                    'button[type="submit"]'
+                );
+
+            if (saveButton) {
+                saveButton.disabled = true;
+
+                saveButton.textContent =
+                    "Saving...";
+            }
+
+            await submitCommentEdit(
+                commentId,
+                newText,
+                commentItem
+            );
+        }
+    );
+}
+
+async function submitCommentEdit(
+    commentId,
+    text,
+    commentItem
+) {
     try {
         const data =
             await apiRequest(
@@ -4414,6 +4885,18 @@ async function editComment(
             "EDIT COMMENT ERROR:",
             error
         );
+
+        const saveButton =
+            commentItem.querySelector(
+                '.comment-edit-form button[type="submit"]'
+            );
+
+        if (saveButton) {
+            saveButton.disabled = false;
+
+            saveButton.textContent =
+                "Save";
+        }
 
         alert(
             error.message ||
@@ -4601,6 +5084,9 @@ if (logoutBtn) {
 
             allDiscoverUsers = [];
 
+            feedSentinelObserver?.disconnect();
+            feedHasMore = false;
+
             stopNotificationRefresh();
 
             if (notificationPanel) {
@@ -4636,6 +5122,137 @@ if (logoutBtn) {
         }
     );
 }
+
+// ======================================================
+// IMAGE LIGHTBOX
+// ======================================================
+
+let lightboxEl = null;
+
+function ensureLightbox() {
+    if (lightboxEl) {
+        return lightboxEl;
+    }
+
+    lightboxEl =
+        document.createElement("div");
+
+    lightboxEl.className =
+        "lightbox-overlay hidden";
+
+    lightboxEl.setAttribute(
+        "role",
+        "dialog"
+    );
+
+    lightboxEl.setAttribute(
+        "aria-label",
+        "Image preview"
+    );
+
+    lightboxEl.innerHTML = `
+        <button
+            type="button"
+            class="lightbox-close"
+            aria-label="Close image"
+        >
+            ✕
+        </button>
+
+        <img
+            class="lightbox-image"
+            alt="Post image, full size"
+        >
+    `;
+
+    document.body.appendChild(
+        lightboxEl
+    );
+
+    lightboxEl.addEventListener(
+        "click",
+        (event) => {
+            if (
+                event.target === lightboxEl ||
+                event.target.closest(
+                    ".lightbox-close"
+                )
+            ) {
+                closeLightbox();
+            }
+        }
+    );
+
+    document.addEventListener(
+        "keydown",
+        (event) => {
+            if (
+                event.key === "Escape" &&
+                lightboxEl &&
+                !lightboxEl.classList.contains(
+                    "hidden"
+                )
+            ) {
+                closeLightbox();
+            }
+        }
+    );
+
+    return lightboxEl;
+}
+
+function openLightbox(src) {
+    if (!src) {
+        return;
+    }
+
+    const overlay =
+        ensureLightbox();
+
+    const img =
+        overlay.querySelector(
+            ".lightbox-image"
+        );
+
+    if (img) {
+        img.src = src;
+    }
+
+    overlay.classList.remove(
+        "hidden"
+    );
+
+    document.body.style.overflow =
+        "hidden";
+}
+
+function closeLightbox() {
+    if (!lightboxEl) {
+        return;
+    }
+
+    lightboxEl.classList.add(
+        "hidden"
+    );
+
+    document.body.style.overflow = "";
+}
+
+document.addEventListener(
+    "click",
+    (event) => {
+        const image =
+            event.target.closest(
+                ".post-image"
+            );
+
+        if (!image) {
+            return;
+        }
+
+        openLightbox(image.src);
+    }
+);
 
 // ======================================================
 // SECURITY HELPERS
